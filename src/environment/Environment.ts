@@ -3324,7 +3324,21 @@ export class Environment {
       this.group.add(mesh);
     });
 
-    // Muretas baixas na borda do canal + linhas sutis de espuma
+    // Colisão nos trechos de água entre as pontes (impede personagem, cão e zumbis de entrar no lago, mas permite tiros por cima)
+    const waterGaps: [number, number][] = [
+      [-46, -34.5],
+      [-25.5, -4.5],
+      [4.5, 25.5],
+      [34.5, 46],
+    ];
+    waterGaps.forEach(([zMin, zMax]) => {
+      this.obstacles.push(
+        new THREE.Box3(
+          new THREE.Vector3(-10.8, -1, zMin),
+          new THREE.Vector3(10.8, 0.5, zMax)
+        )
+      );
+    });
     const foamMat = new THREE.MeshBasicMaterial({ color: 0xa3b899, transparent: true, opacity: 0.2 });
     [-11.2, 11.2].forEach((gx) => {
       const curb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 92), concreteMat);
