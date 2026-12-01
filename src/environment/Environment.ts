@@ -3463,16 +3463,8 @@ export class Environment {
       });
     });
 
-    // 10. Luminárias quentes (âmbar) nas paredes
-    const amberLampMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-
+    // 10. Iluminação quente (âmbar) distribuída pelo esgoto
     [-28, 0, 28].forEach((lz) => {
-      [-45.4, 45.4].forEach((lx) => {
-        const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, 2.2), amberLampMat);
-        fixture.position.set(lx, 5.2, lz);
-        this.group.add(fixture);
-      });
-
       const light = new THREE.PointLight(0xf59e0b, 2.0, 34, 1.3);
       light.position.set(0, 5.6, lz);
       this.group.add(light);
