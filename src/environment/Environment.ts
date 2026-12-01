@@ -2946,14 +2946,7 @@ export class Environment {
       this.obstacles.push(new THREE.Box3().setFromObject(car));
     });
 
-    // Silhueta distante da cidade no horizonte da ponte (como na referência)
-    const skylineMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-    for (let sx = -45; sx <= 45; sx += 9) {
-      const h = 12 + (Math.abs(sx * 7) % 18);
-      const bldg = new THREE.Mesh(new THREE.BoxGeometry(6.5, h, 6.5), skylineMat);
-      bldg.position.set(sx, h / 2 - 3.8, -88);
-      this.group.add(bldg);
-    }
+    // Ponte infinita sem prédios no horizonte
   }
 
   // ==========================================
@@ -3353,7 +3346,11 @@ export class Environment {
       this.obstacles.push(new THREE.Box3().setFromObject(mesh));
     };
 
-    // Mapa de esgoto aberto (sem paredes fechando o cenário)
+    // 4. Paredes fechadas do bueiro subterrâneo [-47, 47]
+    addSolid(0, 3.5, -47, 96, 7.0, 2.2, wallMat);
+    addSolid(0, 3.5, 47, 96, 7.0, 2.2, wallMat);
+    addSolid(-47, 3.5, 0, 2.2, 7.0, 96, wallMat);
+    addSolid(47, 3.5, 0, 2.2, 7.0, 96, wallMat);
 
     // 5. Tubulações expandidas ao longo das bordas externas (sem anéis flutuando no meio)
     [-82, 82].forEach((px) => {
