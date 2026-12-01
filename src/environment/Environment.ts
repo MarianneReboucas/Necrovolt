@@ -3223,118 +3223,60 @@ export class Environment {
   }
 
   // ==========================================
-  // TIER 3 (FASES 9-12): ESGOTO INDUSTRIAL SUBTERRÂNEO
+  // TIER 3 (FASES 9-12): ESTAÇÃO DE METRÔ SUBTERRÂNEA
   // ==========================================
   private buildSewerMap(_stageNumber: number): void {
-    // 1. Texturas procedurais leves para concreto úmido e água suja
-    const concreteCanvas = document.createElement('canvas');
-    concreteCanvas.width = 128;
-    concreteCanvas.height = 128;
-    const cCtx = concreteCanvas.getContext('2d')!;
-    cCtx.fillStyle = '#3f474d';
-    cCtx.fillRect(0, 0, 128, 128);
-    // Manchas de umidade, sujeira e rachaduras
-    for (let i = 0; i < 28; i++) {
-      cCtx.fillStyle = i % 2 === 0 ? 'rgba(20, 28, 24, 0.35)' : 'rgba(72, 82, 76, 0.25)';
-      cCtx.fillRect((i * 37) % 110, (i * 53) % 110, 18 + (i % 15), 14 + (i % 20));
+    // Iluminação clara de estação subterrânea
+    const metroHemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.1);
+    this.group.add(metroHemi);
+
+    // Leito dos trilhos no centro (nível inferior)
+    const trackBedMat = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.95 });
+    const trackBed = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), trackBedMat);
+    trackBed.rotation.x = -Math.PI / 2;
+    trackBed.position.y = -0.3;
+    trackBed.receiveShadow = true;
+    this.group.add(trackBed);
+
+    // Trilhos de aço e dormentes no canal central
+    const railMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.35 });
+    const tieMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.9 });
+    [-3.5, -1.5, 1.5, 3.5].forEach((rx) => {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.15, 92), railMat);
+      rail.position.set(rx, -0.2, 0);
+      this.group.add(rail);
+    });
+    for (let tz = -44; tz <= 44; tz += 2.5) {
+      const tie = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.1, 0.45), tieMat);
+      tie.position.set(0, -0.26, tz);
+      this.group.add(tie);
     }
-    cCtx.strokeStyle = 'rgba(15, 20, 22, 0.6)';
-    cCtx.lineWidth = 1.5;
-    cCtx.beginPath();
-    cCtx.moveTo(12, 20); cCtx.lineTo(48, 52); cCtx.lineTo(75, 48);
-    cCtx.moveTo(80, 90); cCtx.lineTo(112, 115);
-    cCtx.stroke();
 
-    const concreteTex = new THREE.CanvasTexture(concreteCanvas);
-    concreteTex.wrapS = THREE.RepeatWrapping;
-    concreteTex.wrapT = THREE.RepeatWrapping;
-    concreteTex.repeat.set(6, 6);
+    // Plataformas de embarque (Leste e Oeste) + passarelas de travessia
+    const platformMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 });
+    const yellowLineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
 
-    // Iluminação ambiente azul-fria suave e legível
-    const sewerHemi = new THREE.HemisphereLight(0x93c5fd, 0x1c1917, 0.95);
-    this.group.add(sewerHemi);
-
-    // 2. Fundo do canal visível por baixo da água + Água semitransparente verde-oliva escura
-    const canalBedMat = new THREE.MeshStandardMaterial({
-      color: 0x1c1e1a,
-      roughness: 0.95,
-    });
-    const canalBed = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), canalBedMat);
-    canalBed.rotation.x = -Math.PI / 2;
-    canalBed.position.y = -0.38;
-    canalBed.receiveShadow = true;
-    this.group.add(canalBed);
-
-    const sewerWaterMat = new THREE.MeshStandardMaterial({
-      color: 0x16a34a,
-      emissive: 0x14532d,
-      emissiveIntensity: 0.55,
-      roughness: 0.12,
-      metalness: 0.65,
-      transparent: true,
-      opacity: 0.85,
-    });
-    const waterFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), sewerWaterMat);
-    waterFloor.rotation.x = -Math.PI / 2;
-    waterFloor.position.y = -0.14;
-    waterFloor.receiveShadow = true;
-    this.group.add(waterFloor);
-
-    // Materiais industriais compartilhados (concreto cinza-escuro desgastado e tijolos úmidos)
-    const concreteMat = new THREE.MeshStandardMaterial({
-      map: concreteTex,
-      color: 0x45484a,
-      roughness: 0.9,
-      metalness: 0.05,
-    });
-    const wallMat = new THREE.MeshStandardMaterial({
-      map: concreteTex,
-      color: 0x323538,
-      roughness: 0.92,
-      metalness: 0.08,
-    });
-    const rustMat = new THREE.MeshStandardMaterial({
-      color: 0x6b2f1b,
-      roughness: 0.72,
-      metalness: 0.55,
-    });
-    const darkMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x262d33,
-      roughness: 0.6,
-      metalness: 0.65,
-    });
-    const grateMat = new THREE.MeshStandardMaterial({
-      color: 0x333c42,
-      roughness: 0.55,
-      metalness: 0.75,
+    [[-28, 42], [28, 42]].forEach(([px, pw]) => {
+      const plat = new THREE.Mesh(new THREE.BoxGeometry(pw, 0.3, 92), platformMat);
+      plat.position.set(px, -0.05, 0);
+      plat.receiveShadow = true;
+      this.group.add(plat);
     });
 
-    // 3. Passarelas laterais e pontes expandidas cobrindo toda a área sem vãos pretos
-    const walkways: [number, number, number, number, number][] = [
-      [-48, 0, 74, 0.24, 220],  // Ala Oeste expandida até a borda
-      [48, 0, 74, 0.24, 220],   // Ala Leste expandida até a borda
-      [0, -30, 30, 0.24, 9],    // Ponte Norte
-      [0, 0, 30, 0.24, 9],      // Ponte Central
-      [0, 30, 30, 0.24, 9],     // Ponte Sul
-    ];
-    walkways.forEach(([x, z, w, h, d]) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), concreteMat);
-      mesh.position.set(x, 0.0, z);
-      mesh.receiveShadow = true;
-      this.group.add(mesh);
+    // Faixa amarela de segurança na borda das plataformas
+    [-7.3, 7.3].forEach((yx) => {
+      const strip = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 92), yellowLineMat);
+      strip.rotation.x = -Math.PI / 2;
+      strip.position.set(yx, 0.11, 0);
+      this.group.add(strip);
     });
 
-    // Muretas baixas na borda do canal + linhas sutis de espuma
-    const foamMat = new THREE.MeshBasicMaterial({ color: 0xa3b899, transparent: true, opacity: 0.2 });
-    [-11.2, 11.2].forEach((gx) => {
-      const curb = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.35, 92), concreteMat);
-      curb.position.set(gx, 0.18, 0);
-      this.group.add(curb);
-
-      const foam = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 90), foamMat);
-      foam.rotation.x = -Math.PI / 2;
-      foam.position.set(gx + (gx < 0 ? 0.4 : -0.4), -0.12, 0);
-      this.group.add(foam);
+    // Passarelas de madeira/metal cruzando os trilhos
+    [-26, 0, 26].forEach((pz) => {
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(15, 0.32, 7.5), platformMat);
+      bridge.position.set(0, -0.04, pz);
+      bridge.receiveShadow = true;
+      this.group.add(bridge);
     });
 
     const addSolid = (x: number, y: number, z: number, w: number, h: number, d: number, mat: THREE.Material) => {
@@ -3346,98 +3288,52 @@ export class Environment {
       this.obstacles.push(new THREE.Box3().setFromObject(mesh));
     };
 
-    // 4. Paredes fechadas do bueiro subterrâneo [-47, 47]
-    addSolid(0, 3.5, -47, 96, 7.0, 2.2, wallMat);
-    addSolid(0, 3.5, 47, 96, 7.0, 2.2, wallMat);
-    addSolid(-47, 3.5, 0, 2.2, 7.0, 96, wallMat);
-    addSolid(47, 3.5, 0, 2.2, 7.0, 96, wallMat);
+    // Paredes da estação de metrô [-47, 47]
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82 });
+    addSolid(0, 3.2, -47, 96, 6.4, 2.0, wallMat);
+    addSolid(0, 3.2, 47, 96, 6.4, 2.0, wallMat);
+    addSolid(-47, 3.2, 0, 2.0, 6.4, 96, wallMat);
+    addSolid(47, 3.2, 0, 2.0, 6.4, 96, wallMat);
 
-    // 5. Tubulações expandidas ao longo das bordas externas (sem anéis flutuando no meio)
-    [-82, 82].forEach((px) => {
-      const thickPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 220, 8), rustMat);
-      thickPipe.rotation.x = Math.PI / 2;
-      thickPipe.position.set(px, 2.2, 0);
-      this.group.add(thickPipe);
-
-      const thinPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 220, 6), darkMetalMat);
-      thinPipe.rotation.x = Math.PI / 2;
-      thinPipe.position.set(px + (px < 0 ? 0.65 : -0.65), 1.3, 0);
-      this.group.add(thinPipe);
+    // Vagões de metrô abandonados nos trilhos (entre as passarelas)
+    const trainBodyMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55, metalness: 0.45 });
+    const trainWindowMat = new THREE.MeshBasicMaterial({ color: 0xbae6fd });
+    [[-2.5, -13], [2.5, 13]].forEach(([tx, tz]) => {
+      const train = new THREE.Group();
+      train.position.set(tx, 0, tz);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.8, 13), trainBodyMat);
+      body.position.y = 1.2;
+      body.castShadow = true;
+      train.add(body);
+      const win = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.85, 10), trainWindowMat);
+      win.position.y = 1.7;
+      train.add(win);
+      this.group.add(train);
+      this.obstacles.push(new THREE.Box3().setFromObject(body));
     });
 
-    // 6. Corredores secundários, pilares estruturais e passagens em arco
-    const pillars: [number, number][] = [
-      [-15, -16], [15, -16], [-15, 16], [15, 16],
-      [-32, -20], [32, -20], [-32, 20], [32, 20],
-    ];
-    pillars.forEach(([px, pz]) => {
-      addSolid(px, 3.5, pz, 2.8, 7.0, 2.8, wallMat);
+    // Pilares da estação nas plataformas
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75 });
+    [[-18, -22], [18, -22], [-18, 22], [18, 22], [-32, 0], [32, 0]].forEach(([px, pz]) => {
+      addSolid(px, 3.2, pz, 2.2, 6.4, 2.2, pillarMat);
     });
 
-    // Área de combate aberta nas alas laterais (sem paredes divisórias)
-
-    // 7. Passarelas elevadas (mezaninos) nas bordas externas
-    const catwalkY = 3.8;
-    [-80, 80].forEach((cx) => {
-      const catwalk = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.25, 220), grateMat);
-      catwalk.position.set(cx, catwalkY, 0);
-      this.group.add(catwalk);
-
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.0, 220), rustMat);
-      rail.position.set(cx + (cx < 0 ? 2.6 : -2.6), catwalkY + 0.6, 0);
-      this.group.add(rail);
+    // Bancos de estação e catracas
+    const benchMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 });
+    [[-14, 0], [14, 0], [-26, -34], [26, 34]].forEach(([bx, bz]) => {
+      addSolid(bx, 0.55, bz, 1.4, 0.9, 4.2, benchMat);
     });
 
-    // Feixes de luz suaves do teto (opacidade reduzida para penumbra sutil)
-    const shaftMat = new THREE.MeshBasicMaterial({
-      color: 0xbae6fd,
-      transparent: true,
-      opacity: 0.035,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
-    [-22, 0, 22].forEach((sz) => {
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 4.2, 11, 12, 1, true), shaftMat);
-      shaft.position.set(0, 5.5, sz);
-      this.group.add(shaft);
-    });
-
-    // Escadas de manutenção metálicas encostadas nos pilares
-    [[-13.5, -16], [13.5, 16]].forEach(([lx, lz]) => {
-      const ladder = new THREE.Mesh(new THREE.BoxGeometry(0.15, 4.2, 0.9), darkMetalMat);
-      ladder.position.set(lx, 2.1, lz);
-      this.group.add(ladder);
-    });
-
-    // 9. Barris enferrujados, caixas abandonadas e válvulas industriais
-    const barrelSpots: [number, number][] = [
-      [-18, -26], [-19.2, -25.2], [18, 25], [19.2, 26], [-36, 12], [35, -14],
-    ];
-    barrelSpots.forEach(([bx, bz]) => {
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 1.25, 10), rustMat);
-      barrel.position.set(bx, 0.74, bz);
-      barrel.castShadow = true;
-      this.group.add(barrel);
-      this.obstacles.push(new THREE.Box3().setFromObject(barrel));
-    });
-
-    const crateMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.9 });
-    [[-22, 24], [22, -24], [-36, -6], [36, 6]].forEach(([cx, cz]) => {
-      addSolid(cx, 0.85, cz, 1.7, 1.5, 1.7, crateMat);
-    });
-
-    // 10. Luminárias quentes (âmbar) nas paredes
-    const amberLampMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24 });
-
-    [-28, 0, 28].forEach((lz) => {
-      [-45.4, 45.4].forEach((lx) => {
-        const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, 2.2), amberLampMat);
+    // Luminárias fluorescentes da estação
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+    [-26, 0, 26].forEach((lz) => {
+      [-45.5, 45.5].forEach((lx) => {
+        const fixture = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, 3.0), lampMat);
         fixture.position.set(lx, 5.2, lz);
         this.group.add(fixture);
       });
-
-      const light = new THREE.PointLight(0xf59e0b, 2.0, 34, 1.3);
-      light.position.set(0, 5.6, lz);
+      const light = new THREE.PointLight(0xfef9c3, 2.0, 38, 1.2);
+      light.position.set(0, 6.0, lz);
       this.group.add(light);
     });
   }
