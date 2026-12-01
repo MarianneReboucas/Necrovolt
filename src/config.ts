@@ -386,8 +386,8 @@ export const GAME_CONFIG = {
     lookAtOffsetY: 0.5,
   },
   arena: {
-    size: 200,
-    bounds: 88,
+    size: 260,
+    bounds: 125,
   },
   lighting: {
     ambientColor: 0x334155, // Luz ambiente bem mais clara e nítida
