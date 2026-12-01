@@ -90,6 +90,7 @@ export class Environment {
   // Luzes dinâmicas com animação (chamas, sirenes por material emissivo leve)
   private animatedFires: { light: THREE.PointLight; baseIntensity: number; phase: number }[] = [];
   private animatedSirens: { mat: THREE.MeshBasicMaterial; colA: number; colB: number; timer: number }[] = [];
+  private sewerLightShafts: THREE.Mesh[] = [];
 
   // Texturas de Canvas procedurais em cache
   private static bloodTexture: THREE.CanvasTexture | null = null;
@@ -145,6 +146,14 @@ export class Environment {
     onZombieDamageFromMine?: (z: ZombieInstance, dmg: number) => void,
     onMineArmed?: () => void
   ): void {
+    if (this.sewerLightShafts.length > 0 && playerPos) {
+      if (Math.hypot(playerPos.x, playerPos.z) > 2.5) {
+        this.sewerLightShafts.forEach((s) => {
+          s.visible = false;
+        });
+        this.sewerLightShafts = [];
+      }
+    }
     // 1. Chamas de barris crepitantes
     for (let i = 0; i < this.animatedFires.length; i++) {
       const f = this.animatedFires[i];
@@ -3410,10 +3419,12 @@ export class Environment {
       depthWrite: false,
       side: THREE.DoubleSide,
     });
+    this.sewerLightShafts = [];
     [-22, 0, 22].forEach((sz) => {
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 4.2, 11, 12, 1, true), shaftMat);
       shaft.position.set(0, 5.5, sz);
       this.group.add(shaft);
+      this.sewerLightShafts.push(shaft);
     });
 
     // Escadas de manutenção metálicas encostadas nos pilares
