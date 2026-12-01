@@ -177,8 +177,8 @@ export class ZombieManager {
       let x = 0;
       let z = 0;
 
-      const isBridgeStage = stageNumber >= 5 && stageNumber <= 8;
-      const isSewerStage = stageNumber >= 9 && stageNumber <= 12;
+      const isSewerStage = stageNumber >= 5 && stageNumber <= 8;
+      const isBridgeStage = stageNumber >= 9 && stageNumber <= 12;
       if (isBridgeStage) {
         // Ponte estreita (Tier 2 - Fases 5 a 8): zumbis nascem estritamente dentro da pista [-9.5, 9.5]
         x = (Math.random() - 0.5) * 18;
@@ -839,8 +839,8 @@ export class ZombieManager {
             }
           }
 
-          // Garante que na Ponte (Fases 5-8) nenhum zumbi saia da pista
-          if (this.currentStageNumber >= 5 && this.currentStageNumber <= 8) {
+          // Garante que na Ponte (Fases 9-12) nenhum zumbi saia da pista
+          if (this.currentStageNumber >= 9 && this.currentStageNumber <= 12) {
             z.group.position.x = Math.max(-10.8, Math.min(10.8, z.group.position.x));
             z.group.position.z = Math.max(-44.5, Math.min(44.5, z.group.position.z));
           }

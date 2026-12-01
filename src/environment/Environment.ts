@@ -310,15 +310,15 @@ export class Environment {
 
   private buildMapForStage(stageNumber: number): void {
     // TIER 1 (Fases 1 a 4 - "O Início do Surto"): inteiro na Cidade Abandonada
-    // TIER 2 (Fases 5 a 8 - "A Contaminação se Espalha"): inteiro na Ponte Estreita
-    // TIER 3 (Fases 9 a 12 - "Zona Tóxica Subterrânea"): inteiro no Esgoto Subterrâneo
+    // TIER 2 (Fases 5 a 8 - "A Contaminação se Espalha"): inteiro no Esgoto Subterrâneo
+    // TIER 3 (Fases 9 a 12 - "Zona Tóxica Subterrânea"): inteiro na Ponte Infinita
     if (stageNumber >= 5 && stageNumber <= 8) {
-      this.buildBridgeMap(stageNumber);
+      this.buildSewerMap(stageNumber);
       this.buildStageTraps(stageNumber);
       return;
     }
     if (stageNumber >= 9 && stageNumber <= 12) {
-      this.buildSewerMap(stageNumber);
+      this.buildBridgeMap(stageNumber);
       this.buildStageTraps(stageNumber);
       return;
     }
