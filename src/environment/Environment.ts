@@ -3335,10 +3335,10 @@ export class Environment {
 
     // Colisão nos trechos de água entre as pontes (impede personagem, cão e zumbis de entrar no lago, mas permite tiros por cima)
     const waterGaps: [number, number][] = [
-      [-46, -34.5],
+      [-66, -34.5],
       [-25.5, -4.5],
       [4.5, 25.5],
-      [34.5, 46],
+      [34.5, 66],
     ];
     waterGaps.forEach(([zMin, zMax]) => {
       this.obstacles.push(
@@ -3369,11 +3369,11 @@ export class Environment {
       this.obstacles.push(new THREE.Box3().setFromObject(mesh));
     };
 
-    // 4. Paredes fechadas do bueiro subterrâneo [-47, 47]
-    addSolid(0, 3.5, -47, 96, 7.0, 2.2, wallMat);
-    addSolid(0, 3.5, 47, 96, 7.0, 2.2, wallMat);
-    addSolid(-47, 3.5, 0, 2.2, 7.0, 96, wallMat);
-    addSolid(47, 3.5, 0, 2.2, 7.0, 96, wallMat);
+    // 4. Paredes fechadas do bueiro subterrâneo ampliado [-68, 68]
+    addSolid(0, 3.5, -68, 138, 7.0, 2.2, wallMat);
+    addSolid(0, 3.5, 68, 138, 7.0, 2.2, wallMat);
+    addSolid(-68, 3.5, 0, 2.2, 7.0, 138, wallMat);
+    addSolid(68, 3.5, 0, 2.2, 7.0, 138, wallMat);
 
     // 5. Tubulações expandidas ao longo das bordas externas (sem anéis flutuando no meio)
     [-82, 82].forEach((px) => {
