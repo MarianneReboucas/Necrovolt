@@ -534,7 +534,7 @@ export class Player {
   }
 
   public setHazardSpeedModifier(hazardMult: number): void {
-    this.hazardSpeedMult = hazardMult;
+    this.hazardSpeedMult = Math.max(0.35, hazardMult);
   }
 
   public update(
