@@ -2708,12 +2708,17 @@ export class Environment {
       }
     };
 
-    // 2. Floresta aberta e ampliada (sem paredes fechando o mapa), com árvores espalhadas até o horizonte
+    // 2. Floresta aberta e ampliada (sem paredes fechando o mapa), com muitas árvores espalhadas até o horizonte
     const outerTrees: [number, number, number][] = [
       [-55, -52, 1.2], [-68, -30, 1.1], [-72, 12, 1.25], [-58, 48, 1.15],
       [55, -50, 1.15], [70, -24, 1.2], [65, 18, 1.1], [54, 52, 1.25],
       [-28, -62, 1.2], [18, -66, 1.15], [-22, 64, 1.1], [26, 60, 1.2],
       [-80, -65, 1.3], [78, -62, 1.25], [-76, 68, 1.2], [80, 66, 1.3],
+      [-44, -38, 1.15], [44, -38, 1.1], [-44, 38, 1.2], [44, 38, 1.15],
+      [-50, -14, 1.05], [50, 14, 1.1], [-16, -44, 1.15], [16, 44, 1.1],
+      [-38, -22, 1.0], [38, 22, 1.05], [-26, 36, 1.15], [26, -36, 1.1],
+      [-60, -6, 1.2], [60, 6, 1.15], [-6, -54, 1.1], [6, 54, 1.2],
+      [-42, 24, 1.05], [42, -24, 1.1], [-18, 18, 0.95], [18, -18, 1.0],
     ];
     outerTrees.forEach(([x, z, s]) => spawnPineTree(x, z, s, true));
 
@@ -2829,21 +2834,21 @@ export class Environment {
       });
     }
 
-    // Tabuleiro estreito da ponte (24m de largura x 140m de comprimento no eixo Z)
+    // Tabuleiro longo da ponte (24m de largura x 260m de comprimento — sem final visível)
     const asphaltMat = new THREE.MeshStandardMaterial({
       color: 0x38414e,
       roughness: 0.85,
       metalness: 0.05,
     });
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(24, 1.2, 140), asphaltMat);
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(24, 1.2, 260), asphaltMat);
     deck.position.y = -0.6;
     deck.receiveShadow = true;
     this.group.add(deck);
 
-    // Faixa dupla amarela central ao longo da ponte (eixo Z)
+    // Faixa dupla amarela central ao longo de toda a ponte
     const yellowStripeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
     [-0.35, 0.35].forEach((offsetX) => {
-      const line = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 130), yellowStripeMat);
+      const line = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 250), yellowStripeMat);
       line.rotation.x = -Math.PI / 2;
       line.position.set(offsetX, 0.02, 0);
       this.group.add(line);
@@ -2862,22 +2867,22 @@ export class Environment {
     // Paredes laterais da ponte (mantém jogador e zumbis dentro da ponte, sem vigas bloqueando os finais)
     const steelRedMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.65, metalness: 0.4 });
 
-    addBarrier(-12.5, 0, 1.2, 2.4, 140, steelRedMat);
-    addBarrier(12.5, 0, 1.2, 2.4, 140, steelRedMat);
+    addBarrier(-12.5, 0, 1.2, 2.4, 260, steelRedMat);
+    addBarrier(12.5, 0, 1.2, 2.4, 260, steelRedMat);
 
-    // Treliças metálicas vermelhas/ferrugem nas laterais da ponte (como na foto de referência)
+    // Treliças metálicas vermelhas/ferrugem nas laterais da ponte (estendidas até o horizonte)
     const pillarGeo = new THREE.BoxGeometry(0.65, 8.5, 0.65);
     const diagGeo = new THREE.BoxGeometry(0.45, 9.8, 0.45);
     const topBeamGeo = new THREE.BoxGeometry(0.7, 0.7, 12);
 
-    for (let z = -48; z <= 48; z += 12) {
+    for (let z = -120; z <= 120; z += 12) {
       [-12.3, 12.3].forEach((sideX) => {
         const pillar = new THREE.Mesh(pillarGeo, steelRedMat);
         pillar.position.set(sideX, 4.25, z);
         pillar.castShadow = true;
         this.group.add(pillar);
 
-        if (z < 48) {
+        if (z < 120) {
           const diag = new THREE.Mesh(diagGeo, steelRedMat);
           diag.position.set(sideX, 4.25, z + 6);
           diag.rotation.x = 0.65;
@@ -2955,43 +2960,61 @@ export class Environment {
   // CAPÍTULO 4: FAZENDA ISOLADA
   // ==========================================
   private buildFarmMap(_stageNumber: number): void {
-    // Campo rural de terra e grama seca
-    const grassMat = new THREE.MeshStandardMaterial({ color: 0x2b3618, roughness: 0.95 });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), grassMat);
+    const farmHemi = new THREE.HemisphereLight(0xfef3c7, 0x292524, 0.95);
+    this.group.add(farmHemi);
+
+    // Campo rural aberto de terra batida e pasto seco
+    const grassMat = new THREE.MeshStandardMaterial({ color: 0x3b4a1e, roughness: 0.95 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), grassMat);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     this.group.add(ground);
 
-    const dirtMat = new THREE.MeshStandardMaterial({ color: 0x4a3723, roughness: 0.96 });
-    const yard = new THREE.Mesh(new THREE.CircleGeometry(14, 24), dirtMat);
+    const dirtMat = new THREE.MeshStandardMaterial({ color: 0x5c4328, roughness: 0.96 });
+    const yard = new THREE.Mesh(new THREE.CircleGeometry(15, 24), dirtMat);
     yard.rotation.x = -Math.PI / 2;
     yard.position.y = 0.015;
     yard.receiveShadow = true;
     this.group.add(yard);
 
-    const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.9 });
-    const barnRedMat = new THREE.MeshStandardMaterial({ color: 0x7f1d1d, roughness: 0.82 });
+    // Plantação de milho (visual e atravessável, não bloqueia o jogador)
+    const cornMat = new THREE.MeshStandardMaterial({ color: 0x65a30d, roughness: 0.9 });
+    const cornGeo = new THREE.CylinderGeometry(0.18, 0.25, 1.9, 5);
+    for (let cx = -34; cx <= -18; cx += 3.2) {
+      for (let cz = 14; cz <= 36; cz += 3.0) {
+        const stalk = new THREE.Mesh(cornGeo, cornMat);
+        stalk.position.set(cx, 0.95, cz);
+        this.group.add(stalk);
+      }
+    }
+
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.9 });
+    const barnRedMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.82 });
     const roofMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.85 });
-    const hayMat = new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.95 });
+    const hayMat = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.95 });
     const siloMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.5, metalness: 0.55 });
 
-    // Cercas de madeira delimitando a fazenda [-46, 46]
+    // Cercas de madeira com portões abertos
     const addFence = (x: number, z: number, w: number, d: number) => {
-      const fence = new THREE.Mesh(new THREE.BoxGeometry(w, 1.5, d), woodMat);
-      fence.position.set(x, 0.75, z);
+      const fence = new THREE.Mesh(new THREE.BoxGeometry(w, 1.4, d), woodMat);
+      fence.position.set(x, 0.7, z);
       fence.castShadow = true;
       fence.receiveShadow = true;
       this.group.add(fence);
       this.obstacles.push(new THREE.Box3().setFromObject(fence));
     };
-    addFence(0, -47, 94, 1.2);
-    addFence(0, 47, 94, 1.2);
-    addFence(-47, 0, 1.2, 94);
-    addFence(47, 0, 1.2, 94);
+    addFence(-24, -46, 38, 1.0);
+    addFence(24, -46, 38, 1.0);
+    addFence(-24, 46, 38, 1.0);
+    addFence(24, 46, 38, 1.0);
+    addFence(-46, -24, 1.0, 38);
+    addFence(-46, 24, 1.0, 38);
+    addFence(46, -24, 1.0, 38);
+    addFence(46, 24, 1.0, 38);
 
     // Celeiro Vermelho (ao norte-oeste)
     const barn = new THREE.Group();
-    barn.position.set(-22, 0, -22);
+    barn.position.set(-24, 0, -24);
     const barnBody = new THREE.Mesh(new THREE.BoxGeometry(11, 5.5, 8.5), barnRedMat);
     barnBody.position.y = 2.75;
     barnBody.castShadow = true;
@@ -3006,16 +3029,16 @@ export class Environment {
 
     // Silo metálico ao lado do celeiro
     const silo = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 11, 14), siloMat);
-    silo.position.set(-12.5, 5.5, -24);
+    silo.position.set(-14.5, 5.5, -26);
     silo.castShadow = true;
     this.group.add(silo);
     this.obstacles.push(new THREE.Box3().setFromObject(silo));
 
-    // Fardos de feno espalhados para cobertura tática
+    // Fardos de feno espalhados para cobertura (longe do centro de spawn)
     const hayGeo = new THREE.CylinderGeometry(1.15, 1.15, 1.9, 10);
     const haySpots: [number, number, number][] = [
-      [11, -10, 0.3], [-11, 11, 1.1], [16, 14, 0.7], [-18, 18, 0.2],
-      [25, -18, 1.4], [-26, -4, 0.5], [8, 26, 0.9], [-8, -28, 0.1],
+      [14, -12, 0.3], [-14, 13, 1.1], [18, 16, 0.7], [-20, 20, 0.2],
+      [26, -18, 1.4], [-28, -4, 0.5], [10, 28, 0.9], [-10, -28, 0.1],
     ];
     haySpots.forEach(([x, z, rot]) => {
       const hay = new THREE.Mesh(hayGeo, hayMat);
@@ -3028,14 +3051,9 @@ export class Environment {
       this.obstacles.push(new THREE.Box3().setFromObject(hay));
     });
 
-    // Cercados internos quebrados
-    addFence(18, -4, 1.0, 10);
-    addFence(-16, 26, 12, 1.0);
-    addFence(24, 24, 10, 1.0);
-
     // Lampião quente no pátio da fazenda
-    const lanternLight = new THREE.PointLight(0xfbbf24, 2.2, 20, 1.4);
-    lanternLight.position.set(-15, 3.5, -16);
+    const lanternLight = new THREE.PointLight(0xfbbf24, 2.4, 24, 1.3);
+    lanternLight.position.set(-15, 3.8, -16);
     this.group.add(lanternLight);
   }
 
@@ -3043,78 +3061,100 @@ export class Environment {
   // CAPÍTULO 5: ACAMPAMENTO MILITAR ABANDONADO
   // ==========================================
   private buildMilitaryCampMap(_stageNumber: number): void {
-    // Solo de cascalho/areia tática
-    const sandMat = new THREE.MeshStandardMaterial({ color: 0x38352c, roughness: 0.94 });
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), sandMat);
+    const campHemi = new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 0.95);
+    this.group.add(campHemi);
+
+    // Solo de cascalho/areia tática militar
+    const sandMat = new THREE.MeshStandardMaterial({ color: 0x454138, roughness: 0.94 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), sandMat);
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     this.group.add(ground);
 
-    // Heliponto central
+    // Heliponto central de concreto com marcação amarela "H"
     const padMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
-    const helipad = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 0.06, 24), padMat);
-    helipad.position.y = 0.03;
+    const helipad = new THREE.Mesh(new THREE.CylinderGeometry(8.5, 8.5, 0.08, 24), padMat);
+    helipad.position.y = 0.04;
     helipad.receiveShadow = true;
     this.group.add(helipad);
 
     const hMarkMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
-    const hLeft = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 5.2), hMarkMat);
+    const hLeft = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 5.6), hMarkMat);
     hLeft.rotation.x = -Math.PI / 2;
-    hLeft.position.set(-1.6, 0.07, 0);
+    hLeft.position.set(-1.8, 0.09, 0);
     this.group.add(hLeft);
-    const hRight = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 5.2), hMarkMat);
+    const hRight = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 5.6), hMarkMat);
     hRight.rotation.x = -Math.PI / 2;
-    hRight.position.set(1.6, 0.07, 0);
+    hRight.position.set(1.8, 0.09, 0);
     this.group.add(hRight);
-    const hMid = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), hMarkMat);
+    const hMid = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), hMarkMat);
     hMid.rotation.x = -Math.PI / 2;
-    hMid.position.set(0, 0.07, 0);
+    hMid.position.set(0, 0.09, 0);
     this.group.add(hMid);
 
-    // Muros de sacos de areia no perímetro
-    const sandbagMat = new THREE.MeshStandardMaterial({ color: 0x786c52, roughness: 0.95 });
-    const addWall = (x: number, z: number, w: number, h: number, d: number, mat: THREE.Material = sandbagMat) => {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      mesh.position.set(x, h / 2, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      this.group.add(mesh);
-      this.obstacles.push(new THREE.Box3().setFromObject(mesh));
-    };
-
-    addWall(0, -47, 94, 2.0, 2.0);
-    addWall(0, 47, 94, 2.0, 2.0);
-    addWall(-47, 0, 2.0, 2.0, 94);
-    addWall(47, 0, 2.0, 2.0, 94);
-
-    // Tendas militares verde-oliva
-    const tentMat = new THREE.MeshStandardMaterial({ color: 0x2f3e27, roughness: 0.88 });
-    const tentSpots: [number, number, number][] = [
-      [-20, -20, 0], [20, -20, Math.PI / 2], [-22, 20, 0], [22, 22, 0],
-    ];
-    tentSpots.forEach(([x, z, rot]) => {
-      const tent = new THREE.Mesh(new THREE.BoxGeometry(8.5, 3.6, 5.8), tentMat);
-      tent.position.set(x, 1.8, z);
-      tent.rotation.y = rot;
-      tent.castShadow = true;
-      tent.receiveShadow = true;
-      this.group.add(tent);
-      this.obstacles.push(new THREE.Box3().setFromObject(tent));
+    // Torres de vigia nos 4 cantos da base militar
+    const towerWoodMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.85 });
+    const tentMat = new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.88 });
+    [[-38, -38], [38, -38], [-38, 38], [38, 38]].forEach(([tx, tz]) => {
+      const tower = new THREE.Group();
+      tower.position.set(tx, 0, tz);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(3.2, 6.5, 3.2), towerWoodMat);
+      base.position.y = 3.25;
+      base.castShadow = true;
+      tower.add(base);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(3.2, 1.8, 4), tentMat);
+      roof.position.y = 7.4;
+      roof.rotation.y = Math.PI / 4;
+      tower.add(roof);
+      this.group.add(tower);
+      this.obstacles.push(new THREE.Box3().setFromObject(base));
     });
 
-    // Caixas de suprimentos e barricadas de sacos de areia internas
-    const crateMat = new THREE.MeshStandardMaterial({ color: 0x3f4d2b, roughness: 0.8 });
-    const crates: [number, number, number, number, number][] = [
-      [-11, -9, 2.4, 1.6, 2.4], [11, 9, 2.4, 1.6, 2.4],
-      [-12, 12, 4.5, 1.3, 1.3], [12, -12, 4.5, 1.3, 1.3],
-      [0, -24, 6.0, 1.4, 1.5], [0, 24, 6.0, 1.4, 1.5],
-      [-30, 0, 1.8, 1.8, 5.5], [30, 0, 1.8, 1.8, 5.5],
+    // Tendas militares com telhado inclinado
+    const tentSpots: [number, number, number][] = [
+      [-22, -20, 0], [22, -20, Math.PI / 2], [-22, 20, 0], [22, 22, 0],
     ];
-    crates.forEach(([x, z, w, h, d]) => addWall(x, z, w, h, d, crateMat));
+    tentSpots.forEach(([x, z, rot]) => {
+      const tentGroup = new THREE.Group();
+      tentGroup.position.set(x, 0, z);
+      tentGroup.rotation.y = rot;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(8.5, 2.8, 5.8), tentMat);
+      body.position.y = 1.4;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      tentGroup.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 2.2, 4), tentMat);
+      roof.position.y = 3.8;
+      roof.rotation.y = Math.PI / 4;
+      tentGroup.add(roof);
+      this.group.add(tentGroup);
+      this.obstacles.push(new THREE.Box3().setFromObject(body));
+    });
 
-    // Holofotes de emergência
-    const floodLight = new THREE.PointLight(0x38bdf8, 2.4, 24, 1.3);
-    floodLight.position.set(0, 6, 0);
+    // Caminhões blindados militares estacionados
+    const armorMat = new THREE.MeshStandardMaterial({ color: 0x3f4d2b, roughness: 0.72, metalness: 0.3 });
+    [[-16, 0, Math.PI / 2], [16, 0, -Math.PI / 2]].forEach(([vx, vz, rot]) => {
+      const truck = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.2, 5.8), armorMat);
+      truck.position.set(vx, 1.1, vz);
+      truck.rotation.y = rot;
+      truck.castShadow = true;
+      this.group.add(truck);
+      this.obstacles.push(new THREE.Box3().setFromObject(truck));
+    });
+
+    // Sacos de areia e caixas de munição
+    const sandbagMat = new THREE.MeshStandardMaterial({ color: 0x786c52, roughness: 0.95 });
+    [[0, -24, 6.0, 1.3, 1.5], [0, 24, 6.0, 1.3, 1.5]].forEach(([x, z, w, h, d]) => {
+      const bag = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), sandbagMat);
+      bag.position.set(x, h / 2, z);
+      bag.castShadow = true;
+      this.group.add(bag);
+      this.obstacles.push(new THREE.Box3().setFromObject(bag));
+    });
+
+    // Holofote azul de emergência no heliponto
+    const floodLight = new THREE.PointLight(0x38bdf8, 2.4, 28, 1.3);
+    floodLight.position.set(0, 7, 0);
     this.group.add(floodLight);
   }
 
