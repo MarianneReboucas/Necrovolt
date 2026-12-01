@@ -310,15 +310,15 @@ export class Environment {
 
   private buildMapForStage(stageNumber: number): void {
     // TIER 1 (Fases 1 a 4 - "O Início do Surto"): inteiro na Cidade Abandonada
-    // TIER 2 (Fases 5 a 8 - "A Contaminação se Espalha"): inteiro no Esgoto Subterrâneo
-    // TIER 3 (Fases 9 a 12 - "Zona Tóxica Subterrânea"): inteiro na Ponte Infinita
+    // TIER 2 (Fases 5 a 8 - "A Contaminação se Espalha"): inteiro na Ponte Infinita
+    // TIER 3 (Fases 9 a 12 - "Zona Tóxica Subterrânea"): inteiro no Esgoto Fechado
     if (stageNumber >= 5 && stageNumber <= 8) {
-      this.buildSewerMap(stageNumber);
+      this.buildBridgeMap(stageNumber);
       this.buildStageTraps(stageNumber);
       return;
     }
     if (stageNumber >= 9 && stageNumber <= 12) {
-      this.buildBridgeMap(stageNumber);
+      this.buildSewerMap(stageNumber);
       this.buildStageTraps(stageNumber);
       return;
     }
@@ -3266,13 +3266,13 @@ export class Environment {
     this.group.add(canalBed);
 
     const sewerWaterMat = new THREE.MeshStandardMaterial({
-      color: 0x2a381e,
-      emissive: 0x0d1408,
-      emissiveIntensity: 0.25,
-      roughness: 0.08,
-      metalness: 0.8,
+      color: 0x16a34a,
+      emissive: 0x14532d,
+      emissiveIntensity: 0.55,
+      roughness: 0.12,
+      metalness: 0.65,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.85,
     });
     const waterFloor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), sewerWaterMat);
     waterFloor.rotation.x = -Math.PI / 2;
