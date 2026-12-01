@@ -349,7 +349,7 @@ export class UIManager {
       { name: 'TIER 5 • O APOCALIPSE SUPREMO', stages: [17, 18, 19, 20] },
       { name: 'TIER 6 • COMPLEXO NUCLEAR RADIOATIVO', stages: [21, 22, 23, 24] },
       { name: 'TIER 7 • PESADELO BIO-CIBERNÉTICO', stages: [25, 26, 27, 28] },
-      { name: 'TIER 8 • EXTINÇÃO FINAL & O DEUS DA MORTE', stages: [29, 30, 31, 32] },
+      { name: 'TIER 8 • EXTINÇÃO FINAL & O DEUS DA MORTE', stages: [32] },
     ];
 
     tiers.forEach((tier) => {
@@ -367,7 +367,8 @@ export class UIManager {
       tier.stages.forEach((stNum) => {
         const stageConfig = STAGES_CONFIG[stNum - 1];
         const isCleared = this.progression.isStageCleared(stNum);
-        const isUnlocked = stNum <= highest || isCleared;
+        const testUnlocked = [1, 5, 9, 13, 17, 21, 25, 29, 30, 31, 32];
+        const isUnlocked = stNum <= highest || isCleared || testUnlocked.includes(stNum);
         const isSelected = stNum === this.selectedStageNumber;
         const hasBoss = Boolean(stageConfig?.hasBoss);
 
@@ -407,7 +408,8 @@ export class UIManager {
     if (!config) return;
 
     const highest = this.progression.data.highestStageReached || 1;
-    const isUnlocked = stageNumber <= highest;
+    const testUnlocked = [1, 5, 9, 13, 17, 21, 25, 29, 30, 31, 32];
+    const isUnlocked = stageNumber <= highest || testUnlocked.includes(stageNumber);
 
     const tierName = stageNumber <= 4
       ? 'TIER 1 • O INÍCIO DO SURTO'
