@@ -346,8 +346,8 @@ export class UIManager {
       { name: 'TIER 2 • A CONTAMINAÇÃO SE ESPALHA', stages: [5, 6, 7, 8] },
       { name: 'TIER 3 • ZONA TÓXICA SUBTERRÂNEA', stages: [9, 10, 11, 12] },
       { name: 'TIER 4 • TERRITÓRIO VERMELHO DOS CONDENADOS', stages: [13, 14, 15, 16] },
-      { name: 'TIER 7 • PESADELO BIO-CIBERNÉTICO', stages: [25, 26, 27, 28] },
-      { name: 'TIER 8 • EXTINÇÃO FINAL & O DEUS DA MORTE', stages: [32] },
+      { name: 'TIER 5 • PESADELO BIO-CIBERNÉTICO', stages: [25, 26, 27, 28] },
+      { name: 'TIER 6 • EXTINÇÃO FINAL & O DEUS DA MORTE', stages: [32] },
     ];
 
     tiers.forEach((tier) => {
