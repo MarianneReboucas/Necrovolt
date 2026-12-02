@@ -346,6 +346,11 @@ export class Environment {
       this.buildStageTraps(stageNumber);
       return;
     }
+    if (stageNumber >= 29) {
+      this.buildFinalBossArena(stageNumber);
+      this.buildStageTraps(stageNumber);
+      return;
+    }
     if (stageNumber >= 25) {
       this.buildIndustrialMap(stageNumber);
       this.buildStageTraps(stageNumber);
@@ -3469,6 +3474,50 @@ export class Environment {
       light.position.set(0, 5.6, lz);
       this.group.add(light);
     });
+  }
+
+  // ==========================================
+  // TIER 6 (FASE 32): ARENA FINAL DO CHEFÃO (CRATERA VULCÂNICA)
+  // ==========================================
+  private buildFinalBossArena(_stageNumber: number): void {
+    const bossHemi = new THREE.HemisphereLight(0xfca5a5, 0x1c0a0d, 0.9);
+    this.group.add(bossHemi);
+
+    // Solo de obsidiana escura
+    const obsidianMat = new THREE.MeshStandardMaterial({
+      color: 0x1c1216,
+      roughness: 0.85,
+      metalness: 0.15,
+    });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(220, 220), obsidianMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    this.group.add(ground);
+
+    // Círculo ritual central de magma brilhante
+    const lavaMat = new THREE.MeshBasicMaterial({ color: 0xdc2626 });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(11.5, 12.6, 32), lavaMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.02;
+    this.group.add(ring);
+
+    // Pilares de obsidiana em ruínas ao redor da arena
+    const pillarMat = new THREE.MeshStandardMaterial({ color: 0x29181e, roughness: 0.8 });
+    for (let i = 0; i < 8; i++) {
+      const angle = (i / 8) * Math.PI * 2;
+      const px = Math.cos(angle) * 26;
+      const pz = Math.sin(angle) * 26;
+      const pillar = new THREE.Mesh(new THREE.BoxGeometry(3.2, 8.5, 3.2), pillarMat);
+      pillar.position.set(px, 4.25, pz);
+      pillar.castShadow = true;
+      this.group.add(pillar);
+      this.obstacles.push(new THREE.Box3().setFromObject(pillar));
+    }
+
+    // Iluminação dramática vermelho-vulcânica
+    const lavaLight = new THREE.PointLight(0xef4444, 3.0, 42, 1.2);
+    lavaLight.position.set(0, 6, 0);
+    this.group.add(lavaLight);
   }
 
   private distancePointToSegment2D(px: number, pz: number, x1: number, z1: number, x2: number, z2: number): number {
