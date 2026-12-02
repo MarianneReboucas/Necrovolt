@@ -367,8 +367,7 @@ export class UIManager {
       tier.stages.forEach((stNum) => {
         const stageConfig = STAGES_CONFIG[stNum - 1];
         const isCleared = this.progression.isStageCleared(stNum);
-        const testUnlocked = [1, 5, 9, 13, 17, 21, 25, 29, 30, 31, 32];
-        const isUnlocked = stNum <= highest || isCleared || testUnlocked.includes(stNum);
+        const isUnlocked = stNum <= highest || isCleared;
         const isSelected = stNum === this.selectedStageNumber;
         const hasBoss = Boolean(stageConfig?.hasBoss);
 
@@ -408,8 +407,7 @@ export class UIManager {
     if (!config) return;
 
     const highest = this.progression.data.highestStageReached || 1;
-    const testUnlocked = [1, 5, 9, 13, 17, 21, 25, 29, 30, 31, 32];
-    const isUnlocked = stageNumber <= highest || testUnlocked.includes(stageNumber);
+    const isUnlocked = stageNumber <= highest;
 
     const tierName = stageNumber <= 4
       ? 'TIER 1 • O INÍCIO DO SURTO'
