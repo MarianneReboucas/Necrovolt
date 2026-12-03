@@ -870,6 +870,11 @@ export class ZombieManager {
       if (z.hpBarGroup) {
         z.hpBarGroup.rotation.y = -z.group.rotation.y;
       }
+
+      // Garante em qualquer estado que na Ponte (Fases 5-8) nenhum zumbi fique na água fora da pista
+      if (this.currentStageNumber >= 5 && this.currentStageNumber <= 8) {
+        z.group.position.x = Math.max(-10.8, Math.min(10.8, z.group.position.x));
+      }
     }
   }
 
